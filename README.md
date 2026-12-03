@@ -21,6 +21,7 @@ pip install -r requirements.txt
 #   PowerShell:   $env:NEO4J_URI="..."  $env:NEO4J_USER="neo4j"  $env:NEO4J_PASSWORD="..."
 #   Mac/Linux:    export NEO4J_URI=... NEO4J_USER=neo4j NEO4J_PASSWORD=...
 # Optional real LLM (otherwise the offline rule-based planner is used): set LLM_API_KEY, LLM_BASE_URL, LLM_MODEL
+python run_all.py   # does everything below by itself (venv, install, train, Chroma, graph if NEO4J_* set, tests)
 python setup_all.py           # runs preprocessing.py + train_model.py (saves the model), builds the Chroma index, builds the Neo4j graph
 ```
 The first Chroma run downloads a small embedding model (all-MiniLM-L6-v2, ~80 MB). Saved artifacts are already included in `artifacts/`.
@@ -56,7 +57,7 @@ If the agent asks for missing details, just answer; your answer is added to the 
 
 ## Files
 ```
-config.py  preprocessing.py  train_model.py  setup_all.py  llm.py  agent.py  cli.py
+run_all.py  config.py  preprocessing.py  train_model.py  setup_all.py  llm.py  agent.py  cli.py
 tools/ml_tool.py  tools/vector_tool.py  tools/graph_tool.py
 data/  artifacts/ (churn_model_plain.joblib, chroma_db/)  logs/test_logs.txt  docs/  tests/run_tests.py
 ```
