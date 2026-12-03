@@ -1,0 +1,22 @@
+digraph G {
+  rankdir=LR; fontname="Helvetica"; node [fontname="Helvetica", fontsize=11]; edge [fontname="Helvetica", fontsize=10];
+  user [label="User\n(CLI chat: cli.py)", shape=box, style=rounded];
+  subgraph cluster_lg { label="LangGraph workflow (agent.py)"; style=dashed; color=gray40;
+    start [label="START", shape=circle, width=0.6];
+    llm [label="llm_node\n+1 to iteration counter\nLLM decides ONE action", shape=box, style="filled", fillcolor="#dbeafe"];
+    route [label="conditional edge\nroute()", shape=diamond, style=filled, fillcolor="#fef3c7"];
+    tool [label="tool_node\nruns chosen tool\nresult as JSON -> state", shape=box, style=filled, fillcolor="#dcfce7"];
+    limit [label="limit node\n(5 iterations used)\nanswer + what is unresolved", shape=box, style=filled, fillcolor="#fee2e2"];
+    end [label="END", shape=doublecircle, width=0.6];
+    state [label="State: user_request, iteration,\ntool_results, log, status,\nfinal_answer", shape=note];
+  }
+  start -> llm; llm -> route; route -> tool [label="call_tool"]; tool -> llm [label="result back to LLM\n(iteration < 5)"];
+  route -> end [label="final answer /\nask_user"]; tool -> limit [label="iteration = 5"]; route -> limit [label="limit"]; limit -> end;
+  llm -> state [style=dotted, arrowhead=none]; 
+  user -> start; end -> user [label="final answer\n+ iteration log"];
+  ml [label="Tool 1: predict_churn\nscikit-learn model\n(artifacts/churn_model.joblib)", shape=box3d, style=filled, fillcolor="#e9d5ff"];
+  vec [label="Tool 2: search_policies\nChromaDB vector index\n(artifacts/chroma_db)", shape=box3d, style=filled, fillcolor="#e9d5ff"];
+  gr [label="Tool 3: query_graph\nNeo4j graph\n(segments, offers, requirements)", shape=box3d, style=filled, fillcolor="#e9d5ff"];
+  tool -> ml; tool -> vec; tool -> gr;
+  llmb [label="LLM backend (llm.py)\nOpenAI-compatible API\nor offline planner", shape=ellipse]; llm -> llmb [dir=both];
+}
