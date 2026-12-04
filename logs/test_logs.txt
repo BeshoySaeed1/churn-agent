@@ -1,4 +1,180 @@
-Test run Thu Dec  3 12:04:32 EET 2026 with a clean venv; Neo4j Aura NOT configured, so graph checks fail by design.
+﻿
+=== 1. Virtual environment already exists, reusing it ===
+
+=== 2. Install requirements ===
+System.Management.Automation.RemoteException
+[notice] A new release of pip is available: 25.2 -> 26.3
+[notice] To update, run: D:\4 year\s 1\DATA SCIENCE\project\churn-agent\.venv\Scripts\python.exe -m pip install --upgrade pip
+--- 2. Install requirements: OK
+
+=== 3. Preprocessing + training ===
+preprocessing.py:56: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+  plt.show()
+   customerID  gender  SeniorCitizen  ...  MonthlyCharges TotalCharges Churn
+0  7590-VHVEG  Female              0  ...           29.85        29.85    No
+1  5575-GNVDE    Male              0  ...           56.95       1889.5    No
+2  3668-QPYBK    Male              0  ...           53.85       108.15   Yes
+3  7795-CFOCW    Male              0  ...           42.30      1840.75    No
+4  9237-HQITU  Female              0  ...           70.70       151.65   Yes
+
+[5 rows x 21 columns]
+Shape: (7043, 21)
+<class 'pandas.DataFrame'>
+RangeIndex: 7043 entries, 0 to 7042
+Data columns (total 21 columns):
+ #   Column            Non-Null Count  Dtype  
+---  ------            --------------  -----  
+ 0   customerID        7043 non-null   str    
+ 1   gender            7043 non-null   str    
+ 2   SeniorCitizen     7043 non-null   int64  
+ 3   Partner           7043 non-null   str    
+ 4   Dependents        7043 non-null   str    
+ 5   tenure            7043 non-null   int64  
+ 6   PhoneService      7043 non-null   str    
+ 7   MultipleLines     7043 non-null   str    
+ 8   InternetService   7043 non-null   str    
+ 9   OnlineSecurity    7043 non-null   str    
+ 10  OnlineBackup      7043 non-null   str    
+ 11  DeviceProtection  7043 non-null   str    
+ 12  TechSupport       7043 non-null   str    
+ 13  StreamingTV       7043 non-null   str    
+ 14  StreamingMovies   7043 non-null   str    
+ 15  Contract          7043 non-null   str    
+ 16  PaperlessBilling  7043 non-null   str    
+ 17  PaymentMethod     7043 non-null   str    
+ 18  MonthlyCharges    7043 non-null   float64
+ 19  TotalCharges      7043 non-null   str    
+ 20  Churn             7043 non-null   str    
+dtypes: float64(1), int64(2), str(18)
+memory usage: 1.1 MB
+       SeniorCitizen       tenure  MonthlyCharges  TotalCharges
+count    7043.000000  7043.000000     7043.000000   7032.000000
+mean        0.162147    32.371149       64.761692   2283.300441
+std         0.368612    24.559481       30.090047   2266.771362
+min         0.000000     0.000000       18.250000     18.800000
+25%         0.000000     9.000000       35.500000    401.450000
+50%         0.000000    29.000000       70.350000   1397.475000
+75%         0.000000    55.000000       89.850000   3794.737500
+max         1.000000    72.000000      118.750000   8684.800000
+customerID          7043
+gender                 2
+SeniorCitizen          2
+Partner                2
+Dependents             2
+tenure                73
+PhoneService           2
+MultipleLines          3
+InternetService        3
+OnlineSecurity         3
+OnlineBackup           3
+DeviceProtection       3
+TechSupport            3
+StreamingTV            3
+StreamingMovies        3
+Contract               3
+PaperlessBilling       2
+PaymentMethod          4
+MonthlyCharges      1585
+TotalCharges        6530
+Churn                  2
+dtype: int64
+Churn
+No     5174
+Yes    1869
+Name: count, dtype: int64
+Nulls per column:
+customerID           0
+gender               0
+SeniorCitizen        0
+Partner              0
+Dependents           0
+tenure               0
+PhoneService         0
+MultipleLines        0
+InternetService      0
+OnlineSecurity       0
+OnlineBackup         0
+DeviceProtection     0
+TechSupport          0
+StreamingTV          0
+StreamingMovies      0
+Contract             0
+PaperlessBilling     0
+PaymentMethod        0
+MonthlyCharges       0
+TotalCharges        11
+Churn                0
+dtype: int64
+      tenure  MonthlyCharges  TotalCharges
+488        0           52.55           NaN
+753        0           20.25           NaN
+936        0           80.85           NaN
+1082       0           25.75           NaN
+1340       0           56.05           NaN
+3331       0           19.85           NaN
+3826       0           25.35           NaN
+4380       0           20.00           NaN
+5218       0           19.70           NaN
+6670       0           73.35           NaN
+6754       0           61.90           NaN
+Duplicate rows: 22
+Shape after dropping duplicates: (7021, 20)
+(7021, 30)
+gender                                     int64
+SeniorCitizen                              int64
+Partner                                    int64
+Dependents                                 int64
+tenure                                     int64
+PhoneService                               int64
+Contract                                   int64
+PaperlessBilling                           int64
+MonthlyCharges                           float64
+TotalCharges                             float64
+Churn                                      int64
+MultipleLines_No phone service             int64
+MultipleLines_Yes                          int64
+InternetService_Fiber optic                int64
+InternetService_No                         int64
+OnlineSecurity_No internet service         int64
+OnlineSecurity_Yes                         int64
+OnlineBackup_No internet service           int64
+OnlineBackup_Yes                           int64
+DeviceProtection_No internet service       int64
+DeviceProtection_Yes                       int64
+TechSupport_No internet service            int64
+TechSupport_Yes                            int64
+StreamingTV_No internet service            int64
+StreamingTV_Yes                            int64
+StreamingMovies_No internet service        int64
+StreamingMovies_Yes                        int64
+PaymentMethod_Credit card (automatic)      int64
+PaymentMethod_Electronic check             int64
+PaymentMethod_Mailed check                 int64
+dtype: object
+Train: (5616, 29) Test: (1405, 29)
+            tenure  MonthlyCharges  TotalCharges
+mean  6.958663e-17   -3.694417e-16 -1.394896e-16
+std   1.000089e+00    1.000089e+00  1.000089e+00
+Train accuracy: 0.826
+CV roc_auc: 0.847 +/- 0.016
+Best params: {'learning_rate': 0.1, 'max_depth': 2, 'n_estimators': 100}
+Best CV roc_auc: 0.850
+Test accuracy=0.799 roc_auc=0.841
+Confusion matrix:
+[[936  97]
+ [185 187]]
+Saved D:\4 year\s 1\DATA SCIENCE\project\churn-agent\artifacts\churn_model_plain.joblib
+--- 3. Preprocessing + training: OK
+
+=== 4. Build Chroma index ===
+chunks: 7
+--- 4. Build Chroma index: OK
+
+=== 5. Build Neo4j graph: SKIPPED ===
+Missing environment variable(s): NEO4J_URI, NEO4J_USER, NEO4J_PASSWORD
+Set them (see README) and run again to build the graph. Graph tests will fail until then.
+
+=== 6. Run tests ===
 ##### PART 1: TOOLS RUN INDEPENDENTLY #####
 ml: {"churn_probability": 0.761, "prediction": "likely to churn", "risk_level": "high", "assumed_default_features": ["gender", "Partner", "Dependents", "PhoneService", "PaperlessBilling", "MultipleLines", "OnlineSecurity", "OnlineBackup", "DeviceProtection", "TechSupport", "StreamingTV", "StreamingMovies", "SeniorCitizen", "TotalCharges"], "model_metrics": {"accuracy": 0.7993, "roc_auc": 0.8413, "cv_roc_auc": 0.8469, "best_params": {"learning_rate": 0.1, "max_depth": 2, "n_estimators": 100}}}
 CHECK PASS: ML tool returns a probability
@@ -167,3 +343,6 @@ PASS 6 agent survived the tool error and reported it as unresolved
 PASS 7 stopped at the limit and states what is unresolved
 FAIL 8 graph tool used for requirements
 15/17 checks passed
+--- 6. Run tests: OK
+
+All steps finished. Read the summary at the end of the test output above.
