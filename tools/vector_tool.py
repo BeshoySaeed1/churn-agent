@@ -8,6 +8,31 @@ from config import CHROMA_COLLECTION, CHROMA_DIR, DOCS_DIR
 def split_into_chunks(text: str, max_chars: int = 500, overlap: int = 80):
     """Split on paragraphs first, then pack into chunks of ~max_chars with a small overlap."""
     paras = [p.strip() for p in re.split(r"\n\s*\n", text) if p.strip()]
+    pieces = []
+    for p in paras:
+        while len(p) > max_chars:
+            cut = p.rfind(" ", 0, max_chars)
+            cut = cut if cut > max_chars // 2 else max_chars
+            pieces.append(p[:cut].strip())
+            p = p[cut:].strip()
+        if p:
+            pieces.append(p)
+    chunks, cur = [], ""
+    for p in pieces:
+        if cur and len(cur) + len(p) > max_chars:
+            chunks.append(cur)
+            tail = cur[-overlap:]
+            sp = tail.find(" ")
+            if sp != -1:
+                tail = tail[sp + 1:]
+            cur = tail + "\n" + p
+        else:
+            cur = (cur + "\n\n" + p) if cur else p
+    if cur:
+        chunks.append(cur)
+    return chunks
+    """Split on paragraphs first, then pack into chunks of ~max_chars with a small overlap."""
+    paras = [p.strip() for p in re.split(r"\n\s*\n", text) if p.strip()]
     chunks, cur = [], ""
     for p in paras:
         if cur and len(cur) + len(p) > max_chars:
