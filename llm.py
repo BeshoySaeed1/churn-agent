@@ -12,6 +12,8 @@
 import json
 import os
 import re
+import sys
+import time
 import urllib.request
 
 TOOL_DESCRIPTIONS = """Tools:
@@ -31,8 +33,28 @@ class OpenAICompatibleLLM:
         self.base = os.getenv("LLM_BASE_URL", "https://api.openai.com/v1").rstrip("/")
         self.model = os.getenv("LLM_MODEL", "gpt-4o-mini")
         self.name = f"openai-compatible:{self.model}"
+        self.last_raw_response = None
+        self.last_latency_ms = None
+
+    @staticmethod
+    def _parse_decision(text):
+        """Accept a JSON object directly or embedded in a fenced/prose response."""
+        if not isinstance(text, str):
+            raise ValueError("LLM response content was not text")
+        candidate = text.strip()
+        if candidate.startswith("```"):
+            candidate = re.sub(r"^```(?:json)?\s*|\s*```$", "", candidate, flags=re.IGNORECASE).strip()
+        start, end = candidate.find("{"), candidate.rfind("}")
+        if start < 0 or end < start:
+            raise ValueError("LLM response did not contain a JSON object")
+        decision = json.loads(candidate[start:end + 1])
+        if not isinstance(decision, dict):
+            raise ValueError("LLM response JSON must be an object")
+        return decision
 
     def decide(self, state):
+        self.last_raw_response = None
+        self.last_latency_ms = None
         msgs = [{"role": "system", "content": SYSTEM_PROMPT},
                 {"role": "user", "content": state["user_request"]}]
         for r in state["tool_results"]:
@@ -41,13 +63,24 @@ class OpenAICompatibleLLM:
         left = state["max_iterations"] - state["iteration"]
         msgs.append({"role": "user", "content": f"Iterations left after this one: {left}. "
                      + ("This is the last iteration: you must give a final answer that says what you found and what is unresolved." if left == 0 else "")})
-        body = json.dumps({"model": self.model, "messages": msgs, "temperature": 0,
-                           "response_format": {"type": "json_object"}}).encode()
-        req = urllib.request.Request(self.base + "/chat/completions", body,
-                                     {"Authorization": f"Bearer {self.key}", "Content-Type": "application/json"})
-        with urllib.request.urlopen(req, timeout=60) as r:
-            text = json.load(r)["choices"][0]["message"]["content"]
-        return json.loads(text)
+        started = time.perf_counter()
+        for attempt in range(2):
+            if attempt:
+                msgs.append({"role": "user", "content": "Your previous response was not a valid JSON object. Return only the JSON object, with no prose or code fences."})
+            body = json.dumps({"model": self.model, "messages": msgs, "temperature": 0,
+                               "response_format": {"type": "json_object"}}).encode()
+            req = urllib.request.Request(self.base + "/chat/completions", body,
+                                         {"Authorization": f"Bearer {self.key}", "Content-Type": "application/json"})
+            with urllib.request.urlopen(req, timeout=60) as response:
+                text = json.load(response)["choices"][0]["message"]["content"]
+            self.last_raw_response = text
+            self.last_latency_ms = round((time.perf_counter() - started) * 1000, 2)
+            try:
+                return self._parse_decision(text)
+            except (ValueError, json.JSONDecodeError):
+                if attempt:
+                    raise
+        raise ValueError("LLM response could not be parsed")
 
 
 # ---------------- offline planner ----------------
@@ -181,4 +214,9 @@ def compose_answer(state) -> str:
 
 
 def get_llm():
-    return OpenAICompatibleLLM() if os.getenv("LLM_API_KEY") else OfflineLLM()
+    if os.getenv("LLM_API_KEY"):
+        return OpenAICompatibleLLM()
+    if os.getenv("ALLOW_OFFLINE", "").strip().lower() != "true":
+        print("WARNING: LLM_API_KEY is missing; using the offline rule-based planner. "
+              "Set ALLOW_OFFLINE=true to allow offline mode explicitly.", file=sys.stderr)
+    return OfflineLLM()

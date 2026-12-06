@@ -11,20 +11,68 @@ An agent built with LangGraph that predicts customer churn and recommends retent
 
 Data: IBM Telco Customer Churn CSV (`data/Telco-Customer-Churn.csv`, 7043 customers). The documents in `data/documents/` and the offers in the graph are **synthetic, written for this demo**. Model accuracy is not the goal of the course project (about 0.80 accuracy, 0.84 ROC AUC on a held-out 20%).
 
-## Install
+## Install (from scratch)
 
 ```bash
-python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
+git clone https://github.com/BeshoySaeed1/churn-agent
+cd churn-agent
+python -m venv .venv
+.venv\Scripts\activate          # Mac/Linux: source .venv/bin/activate
 pip install -r requirements.txt
-# Neo4j Aura Free is required (no Docker, no local Neo4j). Create a free instance at console.neo4j.io, then set:
-#   Windows cmd:  set NEO4J_URI=neo4j+s://xxxxxxxx.databases.neo4j.io   set NEO4J_USER=neo4j   set NEO4J_PASSWORD=<your password>
-#   PowerShell:   $env:NEO4J_URI="..."  $env:NEO4J_USER="neo4j"  $env:NEO4J_PASSWORD="..."
-#   Mac/Linux:    export NEO4J_URI=... NEO4J_USER=neo4j NEO4J_PASSWORD=...
-# Optional real LLM (otherwise the offline rule-based planner is used): set LLM_API_KEY, LLM_BASE_URL, LLM_MODEL
-python run_all.py   # does everything below by itself (venv, install, train, Chroma, graph if NEO4J_* set, tests)
-python setup_all.py           # runs preprocessing.py + train_model.py (saves the model), builds the Chroma index, builds the Neo4j graph
 ```
+
+Then set the environment variables for one of the two modes in the next section (in the same terminal window) and run:
+
+```bash
+python run_all.py   # venv check, install, train, Chroma index, Neo4j graph (if NEO4J_* is set), tests
+```
+
+`python setup_all.py` only rebuilds the artifacts (preprocessing + training, Chroma index, Neo4j graph). You do not need it after `run_all.py`.
+
 The first Chroma run downloads a small embedding model (all-MiniLM-L6-v2, ~80 MB). Saved artifacts are already included in `artifacts/`.
+
+## Environment settings: online mode and local mode
+
+Any reachable Neo4j works: Neo4j Aura Free (online) or a local `neo4j:5` Docker container (local). The code reads only the variables below. No `.env` file is used; set them in the terminal.
+
+| Variable | Online mode (Groq + Neo4j Aura) | Local mode (Ollama + Docker neo4j:5) |
+|---|---|---|
+| `NEO4J_URI` | `neo4j+s://<instance-id>.databases.neo4j.io` (use `neo4j+ssc://` if the certificate check fails) | `bolt://localhost:7687` |
+| `NEO4J_USER` | the user from your Aura credentials file (it is called `NEO4J_USERNAME` there; the code reads `NEO4J_USER`) | `neo4j` |
+| `NEO4J_PASSWORD` | the password from your Aura credentials file | the password you set in `NEO4J_AUTH` |
+| `LLM_API_KEY` | your Groq API key | any non-empty text, for example `ollama` (Ollama ignores it, but the code needs it to switch the LLM on) |
+| `LLM_BASE_URL` | `https://api.groq.com/openai/v1` | `http://localhost:11434/v1` |
+| `LLM_MODEL` | `llama-3.3-70b-versatile` (change this to the model you use) | `llama3.1` (change this to the model you pulled) |
+
+If `LLM_API_KEY` is not set, the offline rule-based planner is used. `NEO4J_URI` and `NEO4J_PASSWORD` have no defaults. `LLM_BASE_URL` defaults to `https://api.openai.com/v1` and `LLM_MODEL` to `gpt-4o-mini`.
+
+**Online mode (PowerShell):**
+
+```powershell
+$env:NEO4J_URI="neo4j+s://<instance-id>.databases.neo4j.io"
+$env:NEO4J_USER="<user from the credentials file>"
+$env:NEO4J_PASSWORD="<your password>"
+$env:LLM_API_KEY="<your Groq key>"
+$env:LLM_BASE_URL="https://api.groq.com/openai/v1"
+$env:LLM_MODEL="llama-3.3-70b-versatile"
+```
+
+**Local mode (PowerShell):**
+
+```powershell
+docker run -d --name neo4j-churn -p 7474:7474 -p 7687:7687 -e NEO4J_AUTH=neo4j/<your password> neo4j:5
+ollama pull llama3.1
+$env:NEO4J_URI="bolt://localhost:7687"
+$env:NEO4J_USER="neo4j"
+$env:NEO4J_PASSWORD="<your password>"
+$env:LLM_API_KEY="ollama"
+$env:LLM_BASE_URL="http://localhost:11434/v1"
+$env:LLM_MODEL="llama3.1"
+```
+
+Wait about 30 seconds after `docker run` before `python run_all.py`. On Mac/Linux use `export NAME=value` instead of `$env:NAME="value"`. Set the variables in the same window that runs the project; a new window starts with none of them. Never write the password into the repository.
+
+Without the `NEO4J_*` variables, `run_all.py` skips the graph step and the graph checks fail.
 
 ## Run
 
@@ -35,8 +83,12 @@ python -m tools.ml_tool       # each tool also runs alone
 python -m tools.vector_tool "free tech support terms"
 python -m tools.graph_tool
 ```
+
+The CLI starts with `Churn retention agent ready (LLM: <backend>). Type 'exit' to quit.` For every question it prints each iteration (reasoning, action, tool input, tool output) and then the final answer. Type `exit` or `quit` to leave. Each session is appended to `logs/session_log.jsonl`.
+
 Example: `Customer has tenure 2 months, month-to-month contract, pays $85 monthly, fiber internet. Is he likely to churn? What offer can we give and what are the terms?`
-If the agent asks for missing details, just answer; your answer is added to the request.
+
+Example with missing details: `which customers are at risk of churning?` The agent asks for the details it needs (tenure, contract type, monthly charges). Answer with `tenure 5 months, month-to-month contract, monthly charges 90` and it continues; your answer is added to the request.
 
 ## The LLM (important, read this)
 `llm.py` has two backends behind the same `decide(state)` function:
@@ -52,8 +104,11 @@ If the agent asks for missing details, just answer; your answer is added to the 
 * Every iteration is logged: iteration number, reasoning, action, tool input, tool output (printed and saved to `logs/session_log.jsonl` by the CLI).
 * The offline answer is built only from tool outputs. Features the user did not give are filled with typical values from the data, and the answer says which ones.
 
-## Architecture diagram
-`docs/architecture.png` (source: `docs/architecture.dot`).
+## Architecture
+
+![Architecture diagram](docs/architecture.png)
+
+Source: `docs/architecture.dot`.
 
 ## Files
 ```

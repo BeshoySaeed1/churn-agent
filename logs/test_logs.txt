@@ -1,4 +1,180 @@
-Test run Thu Dec  3 12:04:32 EET 2026 with a clean venv; Neo4j Aura NOT configured, so graph checks fail by design.
+﻿
+=== 1. Virtual environment already exists, reusing it ===
+
+=== 2. Install requirements ===
+System.Management.Automation.RemoteException
+[notice] A new release of pip is available: 25.2 -> 26.3
+[notice] To update, run: D:\4 year\s 1\DATA SCIENCE\project\churn-agent\.venv\Scripts\python.exe -m pip install --upgrade pip
+--- 2. Install requirements: OK
+
+=== 3. Preprocessing + training ===
+preprocessing.py:56: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+  plt.show()
+   customerID  gender  SeniorCitizen  ...  MonthlyCharges TotalCharges Churn
+0  7590-VHVEG  Female              0  ...           29.85        29.85    No
+1  5575-GNVDE    Male              0  ...           56.95       1889.5    No
+2  3668-QPYBK    Male              0  ...           53.85       108.15   Yes
+3  7795-CFOCW    Male              0  ...           42.30      1840.75    No
+4  9237-HQITU  Female              0  ...           70.70       151.65   Yes
+
+[5 rows x 21 columns]
+Shape: (7043, 21)
+<class 'pandas.DataFrame'>
+RangeIndex: 7043 entries, 0 to 7042
+Data columns (total 21 columns):
+ #   Column            Non-Null Count  Dtype  
+---  ------            --------------  -----  
+ 0   customerID        7043 non-null   str    
+ 1   gender            7043 non-null   str    
+ 2   SeniorCitizen     7043 non-null   int64  
+ 3   Partner           7043 non-null   str    
+ 4   Dependents        7043 non-null   str    
+ 5   tenure            7043 non-null   int64  
+ 6   PhoneService      7043 non-null   str    
+ 7   MultipleLines     7043 non-null   str    
+ 8   InternetService   7043 non-null   str    
+ 9   OnlineSecurity    7043 non-null   str    
+ 10  OnlineBackup      7043 non-null   str    
+ 11  DeviceProtection  7043 non-null   str    
+ 12  TechSupport       7043 non-null   str    
+ 13  StreamingTV       7043 non-null   str    
+ 14  StreamingMovies   7043 non-null   str    
+ 15  Contract          7043 non-null   str    
+ 16  PaperlessBilling  7043 non-null   str    
+ 17  PaymentMethod     7043 non-null   str    
+ 18  MonthlyCharges    7043 non-null   float64
+ 19  TotalCharges      7043 non-null   str    
+ 20  Churn             7043 non-null   str    
+dtypes: float64(1), int64(2), str(18)
+memory usage: 1.1 MB
+       SeniorCitizen       tenure  MonthlyCharges  TotalCharges
+count    7043.000000  7043.000000     7043.000000   7032.000000
+mean        0.162147    32.371149       64.761692   2283.300441
+std         0.368612    24.559481       30.090047   2266.771362
+min         0.000000     0.000000       18.250000     18.800000
+25%         0.000000     9.000000       35.500000    401.450000
+50%         0.000000    29.000000       70.350000   1397.475000
+75%         0.000000    55.000000       89.850000   3794.737500
+max         1.000000    72.000000      118.750000   8684.800000
+customerID          7043
+gender                 2
+SeniorCitizen          2
+Partner                2
+Dependents             2
+tenure                73
+PhoneService           2
+MultipleLines          3
+InternetService        3
+OnlineSecurity         3
+OnlineBackup           3
+DeviceProtection       3
+TechSupport            3
+StreamingTV            3
+StreamingMovies        3
+Contract               3
+PaperlessBilling       2
+PaymentMethod          4
+MonthlyCharges      1585
+TotalCharges        6530
+Churn                  2
+dtype: int64
+Churn
+No     5174
+Yes    1869
+Name: count, dtype: int64
+Nulls per column:
+customerID           0
+gender               0
+SeniorCitizen        0
+Partner              0
+Dependents           0
+tenure               0
+PhoneService         0
+MultipleLines        0
+InternetService      0
+OnlineSecurity       0
+OnlineBackup         0
+DeviceProtection     0
+TechSupport          0
+StreamingTV          0
+StreamingMovies      0
+Contract             0
+PaperlessBilling     0
+PaymentMethod        0
+MonthlyCharges       0
+TotalCharges        11
+Churn                0
+dtype: int64
+      tenure  MonthlyCharges  TotalCharges
+488        0           52.55           NaN
+753        0           20.25           NaN
+936        0           80.85           NaN
+1082       0           25.75           NaN
+1340       0           56.05           NaN
+3331       0           19.85           NaN
+3826       0           25.35           NaN
+4380       0           20.00           NaN
+5218       0           19.70           NaN
+6670       0           73.35           NaN
+6754       0           61.90           NaN
+Duplicate rows: 22
+Shape after dropping duplicates: (7021, 20)
+(7021, 30)
+gender                                     int64
+SeniorCitizen                              int64
+Partner                                    int64
+Dependents                                 int64
+tenure                                     int64
+PhoneService                               int64
+Contract                                   int64
+PaperlessBilling                           int64
+MonthlyCharges                           float64
+TotalCharges                             float64
+Churn                                      int64
+MultipleLines_No phone service             int64
+MultipleLines_Yes                          int64
+InternetService_Fiber optic                int64
+InternetService_No                         int64
+OnlineSecurity_No internet service         int64
+OnlineSecurity_Yes                         int64
+OnlineBackup_No internet service           int64
+OnlineBackup_Yes                           int64
+DeviceProtection_No internet service       int64
+DeviceProtection_Yes                       int64
+TechSupport_No internet service            int64
+TechSupport_Yes                            int64
+StreamingTV_No internet service            int64
+StreamingTV_Yes                            int64
+StreamingMovies_No internet service        int64
+StreamingMovies_Yes                        int64
+PaymentMethod_Credit card (automatic)      int64
+PaymentMethod_Electronic check             int64
+PaymentMethod_Mailed check                 int64
+dtype: object
+Train: (5616, 29) Test: (1405, 29)
+            tenure  MonthlyCharges  TotalCharges
+mean  6.958663e-17   -3.694417e-16 -1.394896e-16
+std   1.000089e+00    1.000089e+00  1.000089e+00
+Train accuracy: 0.826
+CV roc_auc: 0.847 +/- 0.016
+Best params: {'learning_rate': 0.1, 'max_depth': 2, 'n_estimators': 100}
+Best CV roc_auc: 0.850
+Test accuracy=0.799 roc_auc=0.841
+Confusion matrix:
+[[936  97]
+ [185 187]]
+Saved D:\4 year\s 1\DATA SCIENCE\project\churn-agent\artifacts\churn_model_plain.joblib
+--- 3. Preprocessing + training: OK
+
+=== 4. Build Chroma index ===
+chunks: 7
+--- 4. Build Chroma index: OK
+
+=== 5. Build Neo4j graph ===
+{'nodes': 23, 'relationships': 39}
+--- 5. Build Neo4j graph: OK
+
+=== 6. Run tests ===
 ##### PART 1: TOOLS RUN INDEPENDENTLY #####
 ml: {"churn_probability": 0.761, "prediction": "likely to churn", "risk_level": "high", "assumed_default_features": ["gender", "Partner", "Dependents", "PhoneService", "PaperlessBilling", "MultipleLines", "OnlineSecurity", "OnlineBackup", "DeviceProtection", "TechSupport", "StreamingTV", "StreamingMovies", "SeniorCitizen", "TotalCharges"], "model_metrics": {"accuracy": 0.7993, "roc_auc": 0.8413, "cv_roc_auc": 0.8469, "best_params": {"learning_rate": 0.1, "max_depth": 2, "n_estimators": 100}}}
 CHECK PASS: ML tool returns a probability
@@ -10,8 +186,8 @@ chroma: {"passages": [{"source": "offer_catalog.md", "chunk": 1, "distance": 0.4
 CHECK PASS: Chroma tool returns passages
 CHECK PASS: Chroma finds tech-support text
 CHECK PASS: Chroma tool rejects empty query
-neo4j: {"error": "graph tool failed: RuntimeError: Neo4j Aura is required. Missing environment variable(s): NEO4J_URI, NEO4J_PASSWORD. Create a free Aura instance at console.neo4j.io and set NEO4J_URI (neo4j+s://xxxx.databases.neo4j.io), NEO4J_USER and NEO4J_PASSWORD. See README."}
-CHECK FAIL: Graph tool returns offers
+neo4j: {"segment": "Two Year Contract", "offers": [{"offer": "Free Tech Support 6 Months", "description": "Six months of free TechSupport and OnlineSecurity", "requirements": ["Active internet service", "Account in good standing"]}, {"offer": "Loyalty Credit", "description": "One-time $50 bill credit for customers with 12+ months of tenure", "requirements": ["At least 12 months of tenure", "No unpaid balance"]}]}
+CHECK PASS: Graph tool returns offers
 CHECK PASS: Graph tool rejects unknown query type
 
 ##### PART 2: AGENT LOOP #####
@@ -24,20 +200,25 @@ LLM BACKEND: offline-rule-based-planner
   iteration 1 tool_output: {"churn_probability": 0.761, "prediction": "likely to churn", "risk_level": "high", "assumed_default_features": ["gender", "Partner", "Dependents", "PhoneService", "PaperlessBilling", "MultipleLines", "OnlineSecurity", "OnlineBackup", "DeviceProtection", "TechSupport", "StreamingTV", "StreamingMovies", "SeniorCitizen", "TotalCharges"], "model_metrics": {"accuracy": 0.7993, "roc_auc": 0.8413, "cv_roc_auc": 0.8469, "best_params": {"learning_rate": 0.1, "max_depth": 2, "n_estimators": 100}}}
   iteration 1 tool=predict_churn tool_input={"features": {"tenure": 2.0, "MonthlyCharges": 85.0, "Contract": "Month-to-month", "InternetService": "Fiber optic", "PaymentMethod": "Electronic check"}}
 [iteration 2] action=call_tool reasoning='need eligible retention offers for this customer segment'
-  iteration 2 tool_output: {"error": "graph tool failed: RuntimeError: Neo4j Aura is required. Missing environment variable(s): NEO4J_URI, NEO4J_PASSWORD. Create a free Aura instance at console.neo4j.io and set NEO4J_URI (neo4j+s://xxxx.databases.neo4j.io), NEO4J_USER and NEO4J_PASSWORD. See README."}
+  iteration 2 tool_output: {"segment": "New Month-to-Month", "offers": [{"offer": "Autopay Discount", "description": "$5 monthly discount for switching to automatic payment", "requirements": ["Enroll in bank transfer or credit card autopay"]}, {"offer": "Contract Upgrade Discount", "description": "15% off monthly bill when moving to a one or two year contract", "requirements": ["Customer agrees to a 12 or 24 month contract", "Account in good standing"]}, {"offer": "Free Tech Support 6 Months", "description": "Six months of free TechSupport and OnlineSecurity", "requirements": ["Active internet service", "Account in good
   iteration 2 tool=query_graph tool_input={"query_type": "offers_for_customer", "params": {"contract": "Month-to-month", "tenure": 2.0, "internet_service": "Fiber optic"}}
 [iteration 3] action=call_tool reasoning='need policy and offer terms to answer accurately'
-  iteration 3 tool_output: {"passages": [{"source": "service_guidelines.md", "chunk": 0, "distance": 0.348, "text": "# Service Guidelines (synthetic demo document)\n\n## Why customers leave\nCommon reasons for leaving are high monthly price, short contracts, poor technical support, and paying by electronic check. Fiber optic customers on month-to-month contracts leave more often than other groups.\n\n## Retention communication\nMessages to customers should be short, polite and name one clear offer. Do not mention the churn score to the customer. Do not share other customers' data."}, {"source": "service_guidelines.md", 
-  iteration 3 tool=search_policies tool_input={"query": "Customer has tenure 2 months, month-to-month contract, pays $85 monthly, fiber internet, electronic check. Is he likely to churn? What retention offer can we give and what are the terms?", "n_results": 3}
+  iteration 3 tool_output: {"passages": [{"source": "offer_catalog.md", "chunk": 2, "distance": 0.321, "text": "ers with at least 6 months of tenure get a free speed tier upgrade for 3 months.\n## Autopay Discount\nCustomers who enroll in automatic payment by bank transfer or credit card get 5 dollars off the monthly bill. Electronic check and mailed check do not qualify.\n\n## Welcome Back Bundle\nCustomers with under 12 months of tenure get a streaming add-on free for 3 months."}, {"source": "offer_catalog.md", "chunk": 0, "distance": 0.412, "text": "# Offer Catalog (synthetic demo document)\n\n## Contract Upgrade Dis
+  iteration 3 tool=search_policies tool_input={"query": "terms of offer: Autopay Discount. Customer has tenure 2 months, month-to-month contract, pays $85 monthly, fiber internet, electronic check. Is he likely to churn? What retention offer can we give and what are the terms?", "n_results": 3}
 [iteration 4] action=final reasoning=''
 STATUS: final  ITERATIONS USED: 4/5
 FINAL ANSWER:
 Churn model: probability 0.761 (high risk, likely to churn).
 Not provided, so the model assumed typical values for: gender, Partner, Dependents, PhoneService, PaperlessBilling, MultipleLines, OnlineSecurity, OnlineBackup, DeviceProtection, TechSupport, StreamingTV, StreamingMovies, SeniorCitizen, TotalCharges.
+Customer segment: New Month-to-Month.
+Eligible offers from the graph:
+- Autopay Discount: $5 monthly discount for switching to automatic payment (requires: Enroll in bank transfer or credit card autopay)
+- Contract Upgrade Discount: 15% off monthly bill when moving to a one or two year contract (requires: Customer agrees to a 12 or 24 month contract; Account in good standing)
+- Free Tech Support 6 Months: Six months of free TechSupport and OnlineSecurity (requires: Active internet service; Account in good standing)
+- Welcome Back Bundle: Streaming add-on free for 3 months for new customers (requires: Customer tenure under 12 months)
 Relevant policy passages (source file in brackets):
-- [service_guidelines.md] # Service Guidelines (synthetic demo document) ## Why customers leave Common reasons for leaving are high monthly price, short contracts, poor technical support, and paying by electronic check. Fiber optic customers on month-to-month contracts leave more often than other groups. ## Retention communi
-- [service_guidelines.md] not mention the churn score to the customer. Do not share other customers' data. ## Technical support Customers who report slow internet should get a technician visit before any price offer. Customers without tech support add-ons are offered the free tech support trial. ## Billing questions Billing 
-Unresolved: graph query failed: graph tool failed: RuntimeError: Neo4j Aura is required. Missing environment variable(s): NEO4J_URI, NEO4J_PASSWORD. Create a free Aura instance at console.neo4j.io and set NEO4J_URI (neo4j+s://xxxx.databases.neo4j.io), NEO4J_USER and NEO4J_PASSWORD. See README..
+- [offer_catalog.md] ers with at least 6 months of tenure get a free speed tier upgrade for 3 months. ## Autopay Discount Customers who enroll in automatic payment by bank transfer or credit card get 5 dollars off the monthly bill. Electronic check and mailed check do not qualify. ## Welcome Back Bundle Customers with u
+- [offer_catalog.md] # Offer Catalog (synthetic demo document) ## Contract Upgrade Discount Customers on a month-to-month contract can move to a one year or two year contract and receive 15 percent off the monthly bill. The new contract term starts on the next billing date. Early termination fees apply to the new contra
 CHECK PASS: 1 used all three tools, in a result-dependent order
 CHECK PASS: 1 stopped early (under 5 iterations)
 
@@ -98,7 +279,7 @@ LLM BACKEND: offline-rule-based-planner
   iteration 1 tool_output: {"churn_probability": 0.412, "prediction": "unlikely to churn", "risk_level": "medium", "assumed_default_features": ["gender", "Partner", "Dependents", "PhoneService", "PaperlessBilling", "MultipleLines", "InternetService", "OnlineSecurity", "OnlineBackup", "DeviceProtection", "TechSupport", "StreamingTV", "StreamingMovies", "PaymentMethod", "SeniorCitizen", "TotalCharges"], "model_metrics": {"accuracy": 0.7993, "roc_auc": 0.8413, "cv_roc_auc": 0.8469, "best_params": {"learning_rate": 0.1, "max_depth": 2, "n_estimators": 100}}}
   iteration 1 tool=predict_churn tool_input={"features": {"tenure": 3.0, "MonthlyCharges": 85.0, "Contract": "Month-to-month"}}
 [iteration 2] action=call_tool reasoning='need eligible retention offers for this customer segment'
-  iteration 2 tool_output: {"error": "graph tool failed: RuntimeError: Neo4j Aura is required. Missing environment variable(s): NEO4J_PASSWORD. Create a free Aura instance at console.neo4j.io and set NEO4J_URI (neo4j+s://xxxx.databases.neo4j.io), NEO4J_USER and NEO4J_PASSWORD. See README."}
+  iteration 2 tool_output: {"error": "graph tool failed: ServiceUnavailable: Couldn't connect to localhost:9999 (resolved to ('[::1]:9999', '127.0.0.1:9999')):\nFailed to establish connection to ResolvedIPv6Address(('::1', 9999, 0, 0)) (reason [WinError 10061] No connection could be made because the target machine actively refused it)\nFailed to establish connection to ResolvedIPv4Address(('127.0.0.1', 9999)) (reason [WinError 10061] No connection could be made because the target machine actively refused it)"}
   iteration 2 tool=query_graph tool_input={"query_type": "offers_for_customer", "params": {"contract": "Month-to-month", "tenure": 3.0}}
 [iteration 3] action=call_tool reasoning='need policy and offer terms to answer accurately'
   iteration 3 tool_output: {"passages": [{"source": "retention_policy.md", "chunk": 0, "distance": 0.44, "text": "# Retention Policy (synthetic demo document)\n\n## Purpose\nSupport agents contact customers who show a high churn risk. A customer is high risk when the churn model gives a probability of 0.6 or more. Medium risk is 0.35 to 0.6.\n\n## Contact rules\nAgents must never send promotional messages without the customer's consent. All offers must be described exactly as listed in the offer catalog. Agents must not promise discounts that are not in the catalog."}, {"source": "service_guidelines.md", "chunk": 0, "di
@@ -111,7 +292,9 @@ Not provided, so the model assumed typical values for: gender, Partner, Dependen
 Relevant policy passages (source file in brackets):
 - [retention_policy.md] # Retention Policy (synthetic demo document) ## Purpose Support agents contact customers who show a high churn risk. A customer is high risk when the churn model gives a probability of 0.6 or more. Medium risk is 0.35 to 0.6. ## Contact rules Agents must never send promotional messages without the c
 - [service_guidelines.md] # Service Guidelines (synthetic demo document) ## Why customers leave Common reasons for leaving are high monthly price, short contracts, poor technical support, and paying by electronic check. Fiber optic customers on month-to-month contracts leave more often than other groups. ## Retention communi
-Unresolved: graph query failed: graph tool failed: RuntimeError: Neo4j Aura is required. Missing environment variable(s): NEO4J_PASSWORD. Create a free Aura instance at console.neo4j.io and set NEO4J_URI (neo4j+s://xxxx.databases.neo4j.io), NEO4J_USER and NEO4J_PASSWORD. See README..
+Unresolved: graph query failed: graph tool failed: ServiceUnavailable: Couldn't connect to localhost:9999 (resolved to ('[::1]:9999', '127.0.0.1:9999')):
+Failed to establish connection to ResolvedIPv6Address(('::1', 9999, 0, 0)) (reason [WinError 10061] No connection could be made because the target machine actively refused it)
+Failed to establish connection to ResolvedIPv4Address(('127.0.0.1', 9999)) (reason [WinError 10061] No connection could be made because the target machine actively refused it).
 CHECK PASS: 6 agent survived the tool error and reported it as unresolved
 
 ----- 7. Iteration limit reached (max 2 here to force it) -----
@@ -134,7 +317,7 @@ CHECK PASS: 7 stopped at the limit and states what is unresolved
 REQUEST: What are the eligibility requirements of the Loyalty Credit offer?
 LLM BACKEND: offline-rule-based-planner
 [iteration 1] action=call_tool reasoning='user asks about requirements of a named offer'
-  iteration 1 tool_output: {"error": "graph tool failed: RuntimeError: Neo4j Aura is required. Missing environment variable(s): NEO4J_URI, NEO4J_PASSWORD. Create a free Aura instance at console.neo4j.io and set NEO4J_URI (neo4j+s://xxxx.databases.neo4j.io), NEO4J_USER and NEO4J_PASSWORD. See README."}
+  iteration 1 tool_output: {"offer": "Loyalty Credit", "description": "One-time $50 bill credit for customers with 12+ months of tenure", "requirements": ["At least 12 months of tenure", "No unpaid balance"]}
   iteration 1 tool=query_graph tool_input={"query_type": "offer_requirements", "params": {"offer": "Loyalty Credit"}}
 [iteration 2] action=call_tool reasoning='need policy and offer terms to answer accurately'
   iteration 2 tool_output: {"passages": [{"source": "offer_catalog.md", "chunk": 0, "distance": 0.524, "text": "# Offer Catalog (synthetic demo document)\n\n## Contract Upgrade Discount\nCustomers on a month-to-month contract can move to a one year or two year contract and receive 15 percent off the monthly bill. The new contract term starts on the next billing date. Early termination fees apply to the new contract.\n\n## Loyalty Credit\nA one-time 50 dollar bill credit is given to customers with at least 12 months of tenure. The credit appears on the next invoice."}, {"source": "offer_catalog.md", "chunk": 2, "distance
@@ -142,11 +325,11 @@ LLM BACKEND: offline-rule-based-planner
 [iteration 3] action=final reasoning=''
 STATUS: final  ITERATIONS USED: 3/5
 FINAL ANSWER:
+Loyalty Credit: One-time $50 bill credit for customers with 12+ months of tenure. Requirements: At least 12 months of tenure; No unpaid balance.
 Relevant policy passages (source file in brackets):
 - [offer_catalog.md] # Offer Catalog (synthetic demo document) ## Contract Upgrade Discount Customers on a month-to-month contract can move to a one year or two year contract and receive 15 percent off the monthly bill. The new contract term starts on the next billing date. Early termination fees apply to the new contra
 - [offer_catalog.md] ers with at least 6 months of tenure get a free speed tier upgrade for 3 months. ## Autopay Discount Customers who enroll in automatic payment by bank transfer or credit card get 5 dollars off the monthly bill. Electronic check and mailed check do not qualify. ## Welcome Back Bundle Customers with u
-Unresolved: graph query failed: graph tool failed: RuntimeError: Neo4j Aura is required. Missing environment variable(s): NEO4J_URI, NEO4J_PASSWORD. Create a free Aura instance at console.neo4j.io and set NEO4J_URI (neo4j+s://xxxx.databases.neo4j.io), NEO4J_USER and NEO4J_PASSWORD. See README..
-CHECK FAIL: 8 graph tool used for requirements
+CHECK PASS: 8 graph tool used for requirements
 
 ##### SUMMARY #####
 PASS ML tool returns a probability
@@ -155,7 +338,7 @@ PASS ML tool rejects invalid contract
 PASS Chroma tool returns passages
 PASS Chroma finds tech-support text
 PASS Chroma tool rejects empty query
-FAIL Graph tool returns offers
+PASS Graph tool returns offers
 PASS Graph tool rejects unknown query type
 PASS 1 used all three tools, in a result-dependent order
 PASS 1 stopped early (under 5 iterations)
@@ -165,5 +348,8 @@ PASS 4 no crash, question or error reported
 PASS 5 produced answer from the ML result
 PASS 6 agent survived the tool error and reported it as unresolved
 PASS 7 stopped at the limit and states what is unresolved
-FAIL 8 graph tool used for requirements
-15/17 checks passed
+PASS 8 graph tool used for requirements
+17/17 checks passed
+--- 6. Run tests: OK
+
+All steps finished. Read the summary at the end of the test output above.
