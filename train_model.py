@@ -4,21 +4,11 @@ from pathlib import Path
 from config import MODEL_PATH
 from sklearn.ensemble import GradientBoostingClassifier
 from sklearn.metrics import accuracy_score, roc_auc_score, confusion_matrix
-from sklearn.model_selection import GridSearchCV, StratifiedKFold, cross_val_score
+from sklearn.model_selection import GridSearchCV, StratifiedKFold
 
-# Training
-
-# default Gradient Boosting model
-model = GradientBoostingClassifier(random_state=42)
-model.fit(X_train, y_train)
-print("Train accuracy:", round(model.score(X_train, y_train), 3))
-
-# Cross Validation
-
-# 5 folds, same churn ratio in every fold, scored with roc_auc
+# Hyperparameter tuning uses stratified 5-fold cross-validation, keeping
+# the churn ratio similar in each fold and selecting by ROC AUC.
 cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
-scores = cross_val_score(model, X_train, y_train, cv=cv, scoring="roc_auc")
-print(f"CV roc_auc: {scores.mean():.3f} +/- {scores.std():.3f}")
 
 # Hyperparameter Tuning
 
@@ -34,6 +24,7 @@ search.fit(X_train, y_train)
 print("Best params:", search.best_params_)
 print(f"Best CV roc_auc: {search.best_score_:.3f}")
 model = search.best_estimator_
+print("Tuned model train accuracy:", round(model.score(X_train, y_train), 3))
 
 # Evaluation
 
@@ -61,7 +52,7 @@ joblib.dump({
     "features": list(X_train.columns),
     "defaults": defaults,
     "metrics": {"accuracy": round(acc, 4), "roc_auc": round(auc, 4),
-                "cv_roc_auc": round(float(scores.mean()), 4),
+                "cv_roc_auc": round(float(search.best_score_), 4),
                 "best_params": search.best_params_},
 }, MODEL_PATH)
 print("Saved", MODEL_PATH)

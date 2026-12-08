@@ -1,5 +1,4 @@
 import pandas as pd
-import matplotlib.pyplot as plt
 
 # load data
 df = pd.read_csv("data/Telco-Customer-Churn.csv")
@@ -49,11 +48,17 @@ print("Duplicate rows:", df.duplicated().sum())
 df = df.drop_duplicates().reset_index(drop=True)
 print("Shape after dropping duplicates:", df.shape)
 
-# check outliers with a boxplot
+# Check outliers with the IQR rule. Report them without removing rows,
+# since unusual customer values may be valid and the model can use them.
 num_cols = ["tenure", "MonthlyCharges", "TotalCharges"]
-df[num_cols].plot(kind="box", subplots=True, layout=(1, 3), figsize=(10, 4))
-plt.tight_layout()
-plt.show()
+print("IQR outlier check (values outside 1.5 * IQR; reported, not removed):")
+for col in num_cols:
+    q1, q3 = df[col].quantile([0.25, 0.75])
+    iqr = q3 - q1
+    lower_bound = q1 - 1.5 * iqr
+    upper_bound = q3 + 1.5 * iqr
+    outlier_count = int(((df[col] < lower_bound) | (df[col] > upper_bound)).sum())
+    print(f"{col}: {outlier_count} outliers; IQR bounds [{lower_bound:.2f}, {upper_bound:.2f}]")
 
 # Encoding
 
