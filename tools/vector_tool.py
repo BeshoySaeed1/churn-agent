@@ -2,52 +2,25 @@
 import re
 import sys
 import chromadb
+from chromadb.utils import embedding_functions
+from langchain_text_splitters import RecursiveCharacterTextSplitter
 from config import CHROMA_COLLECTION, CHROMA_DIR, DOCS_DIR
+
+# The embedding model is Chroma's default (all-MiniLM-L6-v2). Naming it explicitly
+# keeps build and query on the same model instead of relying on the implicit default.
+EMBED = embedding_functions.DefaultEmbeddingFunction()
 
 
 def split_into_chunks(text: str, max_chars: int = 500, overlap: int = 80):
-    """Split on paragraphs first, then pack into chunks of ~max_chars with a small overlap."""
-    paras = [p.strip() for p in re.split(r"\n\s*\n", text) if p.strip()]
-    pieces = []
-    for p in paras:
-        while len(p) > max_chars:
-            cut = p.rfind(" ", 0, max_chars)
-            cut = cut if cut > max_chars // 2 else max_chars
-            pieces.append(p[:cut].strip())
-            p = p[cut:].strip()
-        if p:
-            pieces.append(p)
-    chunks, cur = [], ""
-    for p in pieces:
-        if cur and len(cur) + len(p) > max_chars:
-            chunks.append(cur)
-            tail = cur[-overlap:]
-            sp = tail.find(" ")
-            if sp != -1:
-                tail = tail[sp + 1:]
-            cur = tail + "\n" + p
-        else:
-            cur = (cur + "\n\n" + p) if cur else p
-    if cur:
-        chunks.append(cur)
-    return chunks
-    """Split on paragraphs first, then pack into chunks of ~max_chars with a small overlap."""
-    paras = [p.strip() for p in re.split(r"\n\s*\n", text) if p.strip()]
-    chunks, cur = [], ""
-    for p in paras:
-        if cur and len(cur) + len(p) > max_chars:
-            chunks.append(cur)
-            cur = cur[-overlap:] + "\n" + p
-        else:
-            cur = (cur + "\n\n" + p) if cur else p
-    if cur:
-        chunks.append(cur)
-    return chunks
+    """Split with LangChain's recursive splitter: same contract, maintained implementation."""
+    splitter = RecursiveCharacterTextSplitter(chunk_size=max_chars, chunk_overlap=overlap)
+    return [c for c in splitter.split_text(text) if c.strip()]
 
 
 def _collection():
     return chromadb.PersistentClient(path=str(CHROMA_DIR)).get_or_create_collection(
-        CHROMA_COLLECTION, metadata={"hnsw:space": "cosine"})
+        CHROMA_COLLECTION, metadata={"hnsw:space": "cosine"},
+        embedding_function=EMBED)
 
 
 def build_index() -> int:
@@ -56,7 +29,8 @@ def build_index() -> int:
         client.delete_collection(CHROMA_COLLECTION)
     except Exception:
         pass
-    col = client.create_collection(CHROMA_COLLECTION, metadata={"hnsw:space": "cosine"})
+    col = client.create_collection(CHROMA_COLLECTION, metadata={"hnsw:space": "cosine"},
+        embedding_function=EMBED)
     ids, docs, metas = [], [], []
     for f in sorted(DOCS_DIR.glob("*.md")):
         for i, ch in enumerate(split_into_chunks(f.read_text(encoding="utf-8"))):
@@ -84,6 +58,11 @@ def search_policies(query: str, n_results: int = 3) -> dict:
 
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "build":
+        print("indexed chunks:", build_index())
+    else:
+        import json
+        print(json.dumps(search_policies(" ".join(sys.argv[1:]) or "discount for month-to-month customers"), indent=2))
+
         print("indexed chunks:", build_index())
     else:
         import json
